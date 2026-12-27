@@ -22,7 +22,7 @@ jobs:
           node-version: '22'
 
       - name: Set up Java 17 (Temurin)
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: 'temurin'
           java-version: '17'
@@ -36,23 +36,40 @@ jobs:
           npx cap add android
           npx cap sync android
 
-      - name: Configure Arc Reactor icons, dark theme & mic permissions
+      - name: Configure Arc Reactor icons, dark theme, mic permissions & Android 11+ TTS/STT queries
         run: |
           # Copy custom Arc Reactor mipmap launcher icons
           cp -r resources/android/mipmap-* android/app/src/main/res/
 
-          # Patch AndroidManifest.xml with audio/mic permissions for voice calls
+          # Patch AndroidManifest.xml with audio/mic permissions + Android 11+ TTS/STT discovery queries
           python3 - <<'PY'
-          import pathlib
+          import pathlib, re
           p = pathlib.Path("android/app/src/main/AndroidManifest.xml")
           txt = p.read_text()
+
           perms = [
+              '<uses-permission android:name="android.permission.INTERNET" />',
               '<uses-permission android:name="android.permission.RECORD_AUDIO" />',
               '<uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />',
           ]
           for perm in perms:
               if perm not in txt:
                   txt = txt.replace('</manifest>', f'    {perm}\n</manifest>')
+
+          # Android 11+ (API 30+) requires <queries> to discover system Text-to-Speech & Speech Recognition engines
+          queries_block = """    <queries>
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
+        <intent>
+            <action android:name="android.speech.RecognitionService" />
+        </intent>
+        <package android:name="com.google.android.tts" />
+        <package android:name="com.google.android.googlequicksearchbox" />
+    </queries>"""
+          if 'android.intent.action.TTS_SERVICE' not in txt:
+              txt = txt.replace('</manifest>', f'{queries_block}\n</manifest>')
+
           p.write_text(txt)
 
           # Match adaptive icon background color to deep obsidian (#040812)
@@ -64,12 +81,12 @@ jobs:
           if colors_xml.exists():
               c = colors_xml.read_text()
               if 'colorPrimaryDark' in c:
-                  import re
-                  c = re.sub(r'(<color name="colorPrimaryDark">).*?(</color>)', r'\1#030712\2', c)
+                  c = re.sub(r'(<color name="colorPrimaryDark">).*?(</color>)', r'\1#02060f\2', c)
                   c = re.sub(r'(<color name="colorPrimary">).*?(</color>)', r'\1#040812\2', c)
-                  c = re.sub(r'(<color name="colorAccent">).*?(</color>)', r'\1#22d3ee\2', c)
+                  c = re.sub(r'(<color name="colorAccent">).*?(</color>)', r'\1#00e5ff\2', c)
               colors_xml.write_text(c)
-          print("AndroidManifest, icons, and dark theme configured!")
+          print("AndroidManifest, TTS/STT queries, icons & dark theme configured!")
+          print(p.read_text())
           PY
 
       - name: Build Debug APK with Gradle
@@ -93,17 +110,17 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: latest
-          name: FRIDAY Android APK (Latest)
+          name: FRIDAY Android APK v2.0 (Latest)
           body: |
-            ## FRIDAY — Your Bestie Who Listens
+            ## FRIDAY v2.0 — Futuristic Voice Bestie
             Download **`Friday.apk`** below and install it on your Android phone!
 
-            ### Features
-            - Luminous **dot-morphing onboarding** (words, waving human silhouette, smiling face, heart)
-            - **6 languages:** Tanglish, தமிழ், English, हिन्दी, తెలుగు, മലയാളം
-            - **Tony Stark Arc Reactor** centerpiece call button & controls
-            - Short, empathetic **1–2 line bestie voice calls** (voice + text)
-            - Automatic **past conversation recording & Memory Vault** replay
+            ### What's New in v2.0
+            - **Real Native Human Voice Replies:** Integrated native Android Text-to-Speech & Speech Recognition (with natural Tamil script pronunciation in Tanglish mode!)
+            - **1-Word / Comfort / Solution Modes:** Understands your feelings with short 1-word / 1-line replies, heartfelt aaruthal, and practical solutions for real problems
+            - **Hands-Free Call Flow:** Optional Auto-Mic listens back automatically after Friday replies
+            - **Easy History Delete:** Delete any single conversation directly from the Memory Vault list or Clear All in one tap
+            - **Futuristic Stark HUD:** Chamfered glowing corner brackets, animated holographic scan beam, dual-orbiting Mark LXXXV Arc Reactor, live telemetry & shockwave ripple
           files: Friday.apk
           prerelease: false
           make_latest: true

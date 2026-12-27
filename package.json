@@ -1,7 +1,7 @@
 {
   "name": "friday-bestie-app",
-  "version": "1.0.0",
-  "description": "FRIDAY — Empathetic multi-language AI bestie mobile app with Tony Stark Arc Reactor UI & dot-morphing animations",
+  "version": "2.0.0",
+  "description": "FRIDAY — Futuristic empathetic multi-language AI bestie mobile app with native human voice, solutions, Arc Reactor HUD & Memory Vault",
   "private": true,
   "scripts": {
     "build": "echo 'Static offline web assets ready in www/'",
@@ -9,6 +9,8 @@
     "open": "npx cap open android"
   },
   "dependencies": {
+    "@capacitor-community/speech-recognition": "6.0.1",
+    "@capacitor-community/text-to-speech": "5.1.0",
     "@capacitor/android": "^6.1.2",
     "@capacitor/cli": "^6.1.2",
     "@capacitor/core": "^6.1.2"

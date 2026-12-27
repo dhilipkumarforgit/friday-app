@@ -1,0 +1,109 @@
+name: Build FRIDAY Android APK
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Set up Java 17 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Generate Android project with Capacitor
+        run: |
+          rm -rf android
+          npx cap add android
+          npx cap sync android
+
+      - name: Configure Arc Reactor icons, dark theme & mic permissions
+        run: |
+          # Copy custom Arc Reactor mipmap launcher icons
+          cp -r resources/android/mipmap-* android/app/src/main/res/
+
+          # Patch AndroidManifest.xml with audio/mic permissions for voice calls
+          python3 - <<'PY'
+          import pathlib
+          p = pathlib.Path("android/app/src/main/AndroidManifest.xml")
+          txt = p.read_text()
+          perms = [
+              '<uses-permission android:name="android.permission.RECORD_AUDIO" />',
+              '<uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />',
+          ]
+          for perm in perms:
+              if perm not in txt:
+                  txt = txt.replace('</manifest>', f'    {perm}\n</manifest>')
+          p.write_text(txt)
+
+          # Match adaptive icon background color to deep obsidian (#040812)
+          bg_xml = pathlib.Path("android/app/src/main/res/values/ic_launcher_background.xml")
+          bg_xml.write_text('<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#040812</color>\n</resources>\n')
+
+          # Dark splash & status bar styling
+          colors_xml = pathlib.Path("android/app/src/main/res/values/colors.xml")
+          if colors_xml.exists():
+              c = colors_xml.read_text()
+              if 'colorPrimaryDark' in c:
+                  import re
+                  c = re.sub(r'(<color name="colorPrimaryDark">).*?(</color>)', r'\1#030712\2', c)
+                  c = re.sub(r'(<color name="colorPrimary">).*?(</color>)', r'\1#040812\2', c)
+                  c = re.sub(r'(<color name="colorAccent">).*?(</color>)', r'\1#22d3ee\2', c)
+              colors_xml.write_text(c)
+          print("AndroidManifest, icons, and dark theme configured!")
+          PY
+
+      - name: Build Debug APK with Gradle
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: Prepare Friday.apk
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk Friday.apk && ls -lh Friday.apk
+
+      - name: Upload Friday.apk Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Friday-Android-APK
+          path: Friday.apk
+          retention-days: 90
+
+      - name: Publish Direct Download Release
+        if: github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: FRIDAY Android APK (Latest)
+          body: |
+            ## FRIDAY — Your Bestie Who Listens
+            Download **`Friday.apk`** below and install it on your Android phone!
+
+            ### Features
+            - Luminous **dot-morphing onboarding** (words, waving human silhouette, smiling face, heart)
+            - **6 languages:** Tanglish, தமிழ், English, हिन्दी, తెలుగు, മലയാളം
+            - **Tony Stark Arc Reactor** centerpiece call button & controls
+            - Short, empathetic **1–2 line bestie voice calls** (voice + text)
+            - Automatic **past conversation recording & Memory Vault** replay
+          files: Friday.apk
+          prerelease: false
+          make_latest: true

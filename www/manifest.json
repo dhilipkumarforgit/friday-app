@@ -1,12 +1,12 @@
 {
-  "name": "FRIDAY — Your Bestie Who Listens",
+  "name": "FRIDAY — Your Personal AI Companion",
   "short_name": "FRIDAY",
-  "description": "Empathetic multi-language emotional bestie app with Tony Stark Arc Reactor UI and dot-morphing animations.",
+  "description": "Pure black & emerald neon-mint AI companion with 3D particle-morphing onboarding, voice calls & green Arc Reactor button.",
   "start_url": "./index.html",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#030712",
-  "theme_color": "#030712",
+  "background_color": "#000000",
+  "theme_color": "#000000",
   "icons": [
     {
       "src": "./icon-192.png",

@@ -1,7 +1,7 @@
 {
   "name": "friday-bestie-app",
-  "version": "2.0.0",
-  "description": "FRIDAY — Futuristic empathetic multi-language AI bestie mobile app with native human voice, solutions, Arc Reactor HUD & Memory Vault",
+  "version": "3.0.0",
+  "description": "FRIDAY AI — Pure black & neon-mint 3D particle onboarding, unified AI companion, green Arc Reactor call button, native Android voice & privacy-first Memory Vault",
   "private": true,
   "scripts": {
     "build": "echo 'Static offline web assets ready in www/'",

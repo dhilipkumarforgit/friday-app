@@ -2,10 +2,10 @@
   "appId": "com.friday.bestie",
   "appName": "FRIDAY",
   "webDir": "www",
-  "backgroundColor": "#030712",
+  "backgroundColor": "#000000",
   "android": {
     "allowMixedContent": true,
-    "backgroundColor": "#030712"
+    "backgroundColor": "#000000"
   },
   "server": {
     "androidScheme": "https"

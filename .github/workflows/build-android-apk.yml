@@ -36,7 +36,7 @@ jobs:
           npx cap add android
           npx cap sync android
 
-      - name: Configure Arc Reactor icons, dark theme, mic permissions & TTS/STT queries
+      - name: Configure Emerald Arc Reactor icons, pure black theme & TTS/STT queries
         run: |
           cp -r resources/android/mipmap-* android/app/src/main/res/
           python3 scripts/patch-android.py
@@ -62,17 +62,22 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: latest
-          name: FRIDAY Android APK v2.0 (Latest)
+          name: FRIDAY Android APK v3.0 (Latest)
           body: |
-            ## FRIDAY v2.0 — Futuristic Voice Bestie
+            ## FRIDAY v3.0 — Emerald 3D Particle Edition
             Download **`Friday.apk`** below and install it on your Android phone!
 
-            ### What's New in v2.0
-            - **Real Native Human Voice Replies:** Native Android Text-to-Speech & Speech Recognition (with natural Tamil script pronunciation in Tanglish mode!)
-            - **1-Word / Aaruthal / Solution Modes:** Understands feelings with 1-word replies, warm comfort, and practical solutions for real problems
-            - **Hands-Free Auto-Mic Call Flow:** Listens back automatically after Friday replies
-            - **Easy History Delete:** Trash icon on every conversation card + Clear All button
-            - **Futuristic Stark HUD:** Glowing corner brackets, holographic scan sweep, Mark LXXXV Arc Reactor & shockwave ripple
+            ### What's New in v3.0
+            - **Complete Pre-Login 3D Particle Onboarding (one question per screen):**
+              1. Welcome (`Hey there! I'm FRIDAY.`) with word-to-face morph & orbital ring
+              2. Language Selection with 3D rotating neon-green Globe (English, Tamil, Tanglish, Hindi, Telugu, Malayalam)
+              3. Discovery question (Social Media, Friends, YouTube, Google, Other) with expressive smiling particle reactions
+              4. Optional Birth Year carousel with particle Calendar symbol
+              5. Sign Up / Log In account screen with explicit conversation-history saving permission toggle
+            - **Single Unified Smart Mode:** Zero confusing mode tabs — FRIDAY naturally gives 1-word comfort, aaruthal, or practical solutions
+            - **Pure Black & Neon Mint HUD:** Glowing Emerald Arc Reactor call button, live voice waveform, robot avatar chat feed, and bottom navigation (`Home`, `History`, `Settings`)
+            - **Native Android Human Voice:** Native TTS/STT with natural Tamil-script pronunciation in Tanglish mode
+            - **Easy History Delete:** Per-item trash button + Clear All + privacy toggle anytime in Settings
           files: Friday.apk
           prerelease: false
           make_latest: true

@@ -34,17 +34,16 @@ bg_xml = pathlib.Path("android/app/src/main/res/values/ic_launcher_background.xm
 bg_xml.write_text(
     '<?xml version="1.0" encoding="utf-8"?>\n'
     "<resources>\n"
-    '    <color name="ic_launcher_background">#040812</color>\n'
+    '    <color name="ic_launcher_background">#000000</color>\n'
     "</resources>\n"
 )
 
 colors_xml = pathlib.Path("android/app/src/main/res/values/colors.xml")
 if colors_xml.exists():
     c = colors_xml.read_text()
-    c = re.sub(r'(<color name="colorPrimaryDark">).*?(</color>)', r"\1#02060f\2", c)
-    c = re.sub(r'(<color name="colorPrimary">).*?(</color>)', r"\1#040812\2", c)
-    c = re.sub(r'(<color name="colorAccent">).*?(</color>)', r"\1#00e5ff\2", c)
+    c = re.sub(r'(<color name="colorPrimaryDark">).*?(</color>)', r"\1#000000\2", c)
+    c = re.sub(r'(<color name="colorPrimary">).*?(</color>)', r"\1#000000\2", c)
+    c = re.sub(r'(<color name="colorAccent">).*?(</color>)', r"\1#34f5a8\2", c)
     colors_xml.write_text(c)
 
-print("AndroidManifest, TTS/STT queries, icons & dark theme configured!")
-print(txt)
+print("AndroidManifest, TTS/STT queries, emerald dark theme configured!")
